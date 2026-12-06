@@ -142,6 +142,8 @@ public class MainActivity extends Activity {
 
     private static String hex(int v) { return String.format("%02X", v & 0xFF); }
 
+    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
+
     private void send(int command) {
         if (ir == null || !ir.hasIrEmitter()) return;
         transmit(address(), command);

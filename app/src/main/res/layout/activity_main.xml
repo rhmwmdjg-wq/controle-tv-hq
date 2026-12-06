@@ -45,11 +45,64 @@
                 android:text="Salvar" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/speedLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="6dp"
+            android:textSize="13sp"
+            android:text="Intervalo da varredura" />
+
+        <SeekBar
+            android:id="@+id/speedBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <Button
             android:id="@+id/btnScan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="VARRER ENDERECOS" />
+
+        <LinearLayout
+            android:id="@+id/reviewPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:background="#22000000"
+            android:padding="10dp"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:id="@+id/reviewLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:paddingBottom="6dp"
+                android:text="Endereco em teste" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:paddingBottom="8dp"
+                android:text="Volte um endereco por vez e toque em TESTAR. Quando a TV reagir, toque em USAR ESTE." />
+
+            <LinearLayout style="@style/Row">
+                <Button android:id="@+id/btnPrev" style="@style/Key" android:text="&#9664; ANTERIOR" />
+                <Button android:id="@+id/btnTest" style="@style/Key" android:text="TESTAR" />
+                <Button android:id="@+id/btnNext" style="@style/Key" android:text="SEGUINTE &#9654;" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnKeep"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="USAR ESTE ENDERECO" />
+        </LinearLayout>
 
         <LinearLayout style="@style/Row">
             <Button android:id="@+id/btnPower"  style="@style/Key" android:text="LIGA" />

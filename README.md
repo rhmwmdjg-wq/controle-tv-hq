@@ -16,12 +16,16 @@ O protocolo NEC identifica cada aparelho por um **endereço** de 1 byte.
 O da sua TV é desconhecido, então o app descobre sozinho:
 
 1. Aponte o topo do celular para a TV, a até 3 metros
-2. Toque em **VARRER ENDEREÇOS**
-3. O app envia o comando de ligar/desligar para cada endereço, um a cada 0,4s
-4. **No instante em que a TV reagir**, toque em **PARAR**
-5. O endereço fica salvo; teste o botão de volume para confirmar
+2. Ajuste o **intervalo da varredura** na barra (400 ms a 3 s por endereço).
+   Mais lento dá tempo de perceber a reação da TV
+3. Toque em **VARRER ENDEREÇOS**
+4. Quando a TV reagir, toque em **PARAR**
+5. Abre o painel de **revisão manual**: volte um endereço por vez com
+   **◀ ANTERIOR**, toque em **TESTAR** e veja se a TV responde
+6. Achou? Toque em **USAR ESTE ENDEREÇO**
 
-A varredura completa leva cerca de 100 segundos (256 endereços).
+O painel mostra quantos endereços você já voltou desde o ponto de parada,
+então não tem como se perder mesmo que a reação da TV demore.
 
 ## Se a varredura não achar nada
 

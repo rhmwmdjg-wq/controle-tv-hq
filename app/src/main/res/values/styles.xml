@@ -8,9 +8,9 @@
     </style>
     <style name="Key">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">68dp</item>
+        <item name="android:layout_height">76dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginEnd">6dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">11sp</item>
     </style>
 </resources>

@@ -8,43 +8,58 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
+    /** Cada funcao do controle: id do botao, rotulo e palpite inicial de comando. */
+    static final class Fn {
+        final int viewId; final String key; final String label; final int fallback;
+        Fn(int viewId, String key, String label, int fallback) {
+            this.viewId = viewId; this.key = key; this.label = label; this.fallback = fallback;
+        }
+    }
+
+    private final Fn[] FNS = new Fn[] {
+        new Fn(R.id.btnPower,  "power",  "LIGA/DESLIGA", 0x12),
+        new Fn(R.id.btnMute,   "mute",   "MUDO",         0x0D),
+        new Fn(R.id.btnSource, "source", "FONTE",        0x01),
+        new Fn(R.id.btnVolUp,  "volup",  "VOLUME +",     0x10),
+        new Fn(R.id.btnVolDn,  "voldn",  "VOLUME -",     0x11),
+        new Fn(R.id.btnChUp,   "chup",   "CANAL +",      0x1A),
+        new Fn(R.id.btnChDn,   "chdn",   "CANAL -",      0x1E),
+        new Fn(R.id.btnUp,     "up",     "CIMA",         0x40),
+        new Fn(R.id.btnDown,   "down",   "BAIXO",        0x41),
+        new Fn(R.id.btnLeft,   "left",   "ESQUERDA",     0x07),
+        new Fn(R.id.btnRight,  "right",  "DIREITA",      0x06),
+        new Fn(R.id.btnOk,     "ok",     "OK",           0x44),
+        new Fn(R.id.btnBack,   "back",   "VOLTAR",       0x1C),
+        new Fn(R.id.btnHome,   "home",   "HOME",         0x79),
+        new Fn(R.id.btnMenu,   "menu",   "MENU",         0x16),
+    };
+
+    private static final int MODE_NONE = 0, MODE_ADDR = 1, MODE_CMD = 2;
+
     private ConsumerIrManager ir;
     private SharedPreferences prefs;
-    private TextView status, reviewLabel, speedLabel;
+    private TextView status, reviewLabel, speedLabel, reviewHint;
     private EditText addrField;
     private View reviewPanel;
-    private Button btnScan;
+    private Button btnScan, btnScanCmd;
     private SeekBar speedBar;
+    private Spinner fnSpinner;
 
-    // Comandos NEC comuns em TVs Realtek/Toptech
-    static final int CMD_POWER    = 0x12;
-    static final int CMD_VOL_UP   = 0x10;
-    static final int CMD_VOL_DOWN = 0x11;
-    static final int CMD_CH_UP    = 0x1A;
-    static final int CMD_CH_DOWN  = 0x1E;
-    static final int CMD_MUTE     = 0x0D;
-    static final int CMD_OK       = 0x44;
-    static final int CMD_UP       = 0x40;
-    static final int CMD_DOWN     = 0x41;
-    static final int CMD_LEFT     = 0x07;
-    static final int CMD_RIGHT    = 0x06;
-    static final int CMD_BACK     = 0x1C;
-    static final int CMD_HOME     = 0x79;
-    static final int CMD_MENU     = 0x16;
-    static final int CMD_SOURCE   = 0x01;
-
-    private boolean scanning = false;
-    private int scanAddr = 0;      // proximo endereco a testar na varredura
-    private int reviewAddr = 0;    // endereco em revisao manual
-    private int stopAddr = 0;      // ultimo endereco enviado antes de parar
+    private int mode = MODE_NONE;
+    private boolean running = false;
+    private int cursor = 0;      // proximo valor a enviar
+    private int reviewVal = 0;   // valor em revisao manual
+    private int stopVal = 0;     // ultimo valor enviado antes de parar
     private int intervalMs = 900;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -61,15 +76,24 @@ public class MainActivity extends Activity {
         addrField   = findViewById(R.id.addr);
         reviewPanel = findViewById(R.id.reviewPanel);
         reviewLabel = findViewById(R.id.reviewLabel);
+        reviewHint  = findViewById(R.id.reviewHint);
         speedLabel  = findViewById(R.id.speedLabel);
         btnScan     = findViewById(R.id.btnScan);
+        btnScanCmd  = findViewById(R.id.btnScanCmd);
         speedBar    = findViewById(R.id.speedBar);
+        fnSpinner   = findViewById(R.id.fnSpinner);
 
-        addrField.setText(hex(prefs.getInt("addr", 0x00)));
+        String[] labels = new String[FNS.length];
+        for (int i = 0; i < FNS.length; i++) labels[i] = FNS[i].label;
+        ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        fnSpinner.setAdapter(ad);
+
+        addrField.setText(hex(address()));
 
         intervalMs = prefs.getInt("interval", 900);
-        speedBar.setMax(26);                       // 400ms .. 3000ms, passo de 100
-        speedBar.setProgress((intervalMs - 400) / 100);
+        speedBar.setMax(26);
+        speedBar.setProgress(Math.max(0, (intervalMs - 400) / 100));
         updateSpeedLabel();
         speedBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean u) {
@@ -87,21 +111,11 @@ public class MainActivity extends Activity {
         }
         status.setText("Emissor IR pronto. Aponte o topo do celular para a TV.");
 
-        bind(R.id.btnPower,  CMD_POWER);
-        bind(R.id.btnMute,   CMD_MUTE);
-        bind(R.id.btnSource, CMD_SOURCE);
-        bind(R.id.btnVolUp,  CMD_VOL_UP);
-        bind(R.id.btnVolDn,  CMD_VOL_DOWN);
-        bind(R.id.btnChUp,   CMD_CH_UP);
-        bind(R.id.btnChDn,   CMD_CH_DOWN);
-        bind(R.id.btnUp,     CMD_UP);
-        bind(R.id.btnDown,   CMD_DOWN);
-        bind(R.id.btnLeft,   CMD_LEFT);
-        bind(R.id.btnRight,  CMD_RIGHT);
-        bind(R.id.btnOk,     CMD_OK);
-        bind(R.id.btnBack,   CMD_BACK);
-        bind(R.id.btnHome,   CMD_HOME);
-        bind(R.id.btnMenu,   CMD_MENU);
+        for (Fn f : FNS) {
+            Button btn = findViewById(f.viewId);
+            if (btn != null) btn.setOnClickListener(v -> send(f));
+        }
+        refreshButtonLabels();
 
         findViewById(R.id.btnSave).setOnClickListener(v -> {
             try {
@@ -113,44 +127,34 @@ public class MainActivity extends Activity {
             }
         });
 
-        btnScan.setOnClickListener(v -> { if (scanning) stopScan(); else startScan(); });
-
-        // --- revisao manual, um endereco por vez ---
-        findViewById(R.id.btnPrev).setOnClickListener(v -> stepReview(-1));
-        findViewById(R.id.btnNext).setOnClickListener(v -> stepReview(+1));
-        findViewById(R.id.btnTest).setOnClickListener(v -> testReview());
-        findViewById(R.id.btnKeep).setOnClickListener(v -> {
-            prefs.edit().putInt("addr", reviewAddr).apply();
-            addrField.setText(hex(reviewAddr));
-            reviewPanel.setVisibility(View.GONE);
-            status.setText("Endereco " + hex(reviewAddr) + " salvo. Teste os botoes abaixo.");
-            toast("Endereco " + hex(reviewAddr) + " salvo");
+        btnScan.setOnClickListener(v -> {
+            if (running && mode == MODE_ADDR) stop(); else start(MODE_ADDR);
         });
+        btnScanCmd.setOnClickListener(v -> {
+            if (running && mode == MODE_CMD) stop(); else start(MODE_CMD);
+        });
+
+        findViewById(R.id.btnPrev).setOnClickListener(v -> step(-1));
+        findViewById(R.id.btnNext).setOnClickListener(v -> step(+1));
+        findViewById(R.id.btnTest).setOnClickListener(v -> testCurrent());
+        findViewById(R.id.btnKeep).setOnClickListener(v -> keepCurrent());
     }
 
-    private void updateSpeedLabel() {
-        speedLabel.setText("Intervalo da varredura: " + intervalMs + " ms"
-                + "  (volta completa: " + (256 * intervalMs / 1000) + "s)");
-    }
-
-    private void bind(int id, int command) {
-        Button btn = findViewById(id);
-        if (btn != null) btn.setOnClickListener(v -> send(command));
-    }
+    // ---------------- envio ----------------
 
     private int address() { return prefs.getInt("addr", 0x00); }
 
+    private int cmdOf(Fn f) { return prefs.getInt("cmd_" + f.key, f.fallback); }
+
     private static String hex(int v) { return String.format("%02X", v & 0xFF); }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
-
-    private void send(int command) {
-        if (ir == null || !ir.hasIrEmitter()) return;
-        transmit(address(), command);
-        status.setText("Enviado  addr=" + hex(address()) + "  cmd=" + hex(command));
+    private void send(Fn f) {
+        transmit(address(), cmdOf(f));
+        status.setText(f.label + "  ->  addr=" + hex(address()) + "  cmd=" + hex(cmdOf(f)));
     }
 
     private void transmit(int addr, int cmd) {
+        if (ir == null || !ir.hasIrEmitter()) return;
         try {
             ir.transmit(Nec.FREQ, Nec.frame(addr, cmd));
         } catch (Exception e) {
@@ -158,71 +162,127 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void refreshButtonLabels() {
+        for (Fn f : FNS) {
+            Button btn = findViewById(f.viewId);
+            if (btn != null) btn.setText(f.label + "\n" + hex(cmdOf(f)));
+        }
+    }
+
+    private Fn selectedFn() {
+        int i = fnSpinner.getSelectedItemPosition();
+        return FNS[Math.max(0, Math.min(i, FNS.length - 1))];
+    }
+
     // ---------------- varredura ----------------
 
-    private void startScan() {
-        scanning = true;
-        scanAddr = 0;
+    private void start(int which) {
+        mode = which;
+        running = true;
+        cursor = 0;
         reviewPanel.setVisibility(View.GONE);
-        btnScan.setText("PARAR (a TV reagiu)");
-        handler.post(scanStep);
+        if (which == MODE_ADDR) {
+            btnScan.setText("PARAR (a TV reagiu)");
+            btnScanCmd.setEnabled(false);
+            status.setText("Varrendo enderecos com o comando de ligar...");
+        } else {
+            btnScanCmd.setText("PARAR (a TV reagiu)");
+            btnScan.setEnabled(false);
+            status.setText("Varrendo comandos de " + selectedFn().label
+                    + " no endereco " + hex(address()) + "...");
+        }
+        handler.post(step);
     }
 
-    /**
-     * Ao parar, entra no modo de revisao comecando pelo ultimo endereco
-     * enviado e permitindo voltar um a um, testando manualmente.
-     */
-    private void stopScan() {
-        scanning = false;
-        handler.removeCallbacks(scanStep);
-        btnScan.setText("VARRER ENDERECOS");
+    private void stop() {
+        running = false;
+        handler.removeCallbacks(step);
+        btnScan.setText("1. VARRER ENDERECOS");
+        btnScanCmd.setText("2. DESCOBRIR COMANDO DO BOTAO");
+        btnScan.setEnabled(true);
+        btnScanCmd.setEnabled(true);
 
-        stopAddr   = Math.max(0, scanAddr - 1);
-        reviewAddr = stopAddr;
+        stopVal   = Math.max(0, cursor - 1);
+        reviewVal = stopVal;
 
         reviewPanel.setVisibility(View.VISIBLE);
+        reviewHint.setText(mode == MODE_ADDR
+                ? "Testando ENDERECOS. Quando a TV reagir, toque em USAR ESTE."
+                : "Testando COMANDOS para " + selectedFn().label
+                  + ". Quando a TV fizer a acao certa, toque em USAR ESTE.");
         refreshReviewLabel();
-        status.setText("Varredura parada em " + hex(stopAddr)
-                + ". Use ANTERIOR e TESTAR para achar o endereco exato.");
+        status.setText("Parado em " + hex(stopVal) + ". Use ANTERIOR e TESTAR.");
     }
 
-    private final Runnable scanStep = new Runnable() {
+    private final Runnable step = new Runnable() {
         @Override public void run() {
-            if (!scanning) return;
-            if (scanAddr > 0xFF) {
-                scanning = false;
-                btnScan.setText("VARRER ENDERECOS");
-                status.setText("Varredura terminou sem resposta. A TV pode nao usar NEC puro - veja o README.");
+            if (!running) return;
+            if (cursor > 0xFF) {
+                running = false;
+                btnScan.setText("1. VARRER ENDERECOS");
+                btnScanCmd.setText("2. DESCOBRIR COMANDO DO BOTAO");
+                btnScan.setEnabled(true);
+                btnScanCmd.setEnabled(true);
+                status.setText("Varredura terminou sem resposta. Veja o README.");
                 return;
             }
-            transmit(scanAddr, CMD_POWER);
-            status.setText("Testando endereco " + hex(scanAddr) + " ...");
-            scanAddr++;
+            if (mode == MODE_ADDR) {
+                transmit(cursor, 0x12);
+                status.setText("Testando endereco " + hex(cursor) + " ...");
+            } else {
+                transmit(address(), cursor);
+                status.setText("Testando comando " + hex(cursor) + " ...");
+            }
+            cursor++;
             handler.postDelayed(this, intervalMs);
         }
     };
 
     // ---------------- revisao manual ----------------
 
-    private void stepReview(int delta) {
-        reviewAddr = (reviewAddr + delta) & 0xFF;
+    private void step(int delta) {
+        reviewVal = (reviewVal + delta) & 0xFF;
         refreshReviewLabel();
     }
 
-    private void testReview() {
-        transmit(reviewAddr, CMD_POWER);
-        status.setText("Testado endereco " + hex(reviewAddr)
-                + ". A TV reagiu? Toque em USAR ESTE.");
+    private void testCurrent() {
+        if (mode == MODE_ADDR) transmit(reviewVal, 0x12);
+        else                   transmit(address(), reviewVal);
+        status.setText("Testado " + hex(reviewVal) + ". A TV reagiu? Toque em USAR ESTE.");
+    }
+
+    private void keepCurrent() {
+        if (mode == MODE_ADDR) {
+            prefs.edit().putInt("addr", reviewVal).apply();
+            addrField.setText(hex(reviewVal));
+            status.setText("Endereco " + hex(reviewVal) + " salvo. Agora descubra os comandos dos botoes.");
+            toast("Endereco " + hex(reviewVal) + " salvo");
+        } else {
+            Fn f = selectedFn();
+            prefs.edit().putInt("cmd_" + f.key, reviewVal).apply();
+            refreshButtonLabels();
+            status.setText(f.label + " = comando " + hex(reviewVal) + ", salvo.");
+            toast(f.label + " salvo em " + hex(reviewVal));
+        }
+        reviewPanel.setVisibility(View.GONE);
+        mode = MODE_NONE;
     }
 
     private void refreshReviewLabel() {
-        int back = (stopAddr - reviewAddr + 256) % 256;
-        reviewLabel.setText("Endereco em teste: " + hex(reviewAddr)
-                + (back == 0 ? "   (onde voce parou)" : "   (" + back + " atras do ponto de parada)"));
+        int back = (stopVal - reviewVal + 256) % 256;
+        reviewLabel.setText((mode == MODE_ADDR ? "Endereco" : "Comando") + " em teste: " + hex(reviewVal)
+                + (back == 0 ? "   (onde voce parou)" : "   (" + back + " atras)"));
     }
+
+    private void updateSpeedLabel() {
+        speedLabel.setText("Intervalo da varredura: " + intervalMs + " ms"
+                + "   (volta completa: " + (256 * intervalMs / 1000) + "s)");
+    }
+
+    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
     @Override protected void onPause() {
         super.onPause();
-        if (scanning) { scanning = false; handler.removeCallbacks(scanStep); btnScan.setText("VARRER ENDERECOS"); }
+        if (running) { running = false; handler.removeCallbacks(step); }
     }
 }

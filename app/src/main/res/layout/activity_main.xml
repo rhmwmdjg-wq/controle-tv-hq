@@ -62,7 +62,25 @@
             android:id="@+id/btnScan"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VARRER ENDERECOS" />
+            android:text="1. VARRER ENDERECOS" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="10dp"
+            android:textSize="13sp"
+            android:text="Botao a configurar:" />
+
+        <Spinner
+            android:id="@+id/fnSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnScanCmd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2. DESCOBRIR COMANDO DO BOTAO" />
 
         <LinearLayout
             android:id="@+id/reviewPanel"
@@ -84,11 +102,12 @@
                 android:text="Endereco em teste" />
 
             <TextView
+                android:id="@+id/reviewHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
                 android:paddingBottom="8dp"
-                android:text="Volte um endereco por vez e toque em TESTAR. Quando a TV reagir, toque em USAR ESTE." />
+                android:text="Volte um por vez e toque em TESTAR." />
 
             <LinearLayout style="@style/Row">
                 <Button android:id="@+id/btnPrev" style="@style/Key" android:text="&#9664; ANTERIOR" />

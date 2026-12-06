@@ -27,6 +27,25 @@ O da sua TV é desconhecido, então o app descobre sozinho:
 O painel mostra quantos endereços você já voltou desde o ponto de parada,
 então não tem como se perder mesmo que a reação da TV demore.
 
+## Segundo passo — descobrir o comando de cada botão
+
+Achado o endereço, cada função ainda tem o seu próprio byte de comando.
+Os valores que vêm no app são palpites de TVs Realtek parecidas e podem
+não servir. Para corrigir:
+
+1. Escolha a função em **Botão a configurar** (VOLUME +, MENU, OK...)
+2. Toque em **2. DESCOBRIR COMANDO DO BOTÃO** — o app percorre os 256
+   comandos possíveis no endereço já salvo
+3. Quando a TV fizer a ação desejada, toque em **PARAR**
+4. Volte um a um com **◀ ANTERIOR** e **TESTAR** até confirmar
+5. Toque em **USAR ESTE** — o código fica gravado naquele botão
+
+Cada botão do controle mostra o código atual embaixo do nome.
+
+Durante a varredura de comandos a TV vai reagir de tudo quanto é jeito:
+trocar de canal, abrir menus, mudar a fonte. É esperado. Feche os menus
+depois e siga.
+
 ## Se a varredura não achar nada
 
 A TV pode usar outro protocolo além do NEC (RC5, RC6 ou NEC estendido).

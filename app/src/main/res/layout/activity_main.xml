@@ -2,22 +2,16 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:padding="16dp">
+    android:background="#0E1013"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="14dp">
 
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="12dp"
-            android:textSize="14sp"
-            android:text="Iniciando..." />
-
+        <!-- barra superior -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,131 +20,187 @@
             android:paddingBottom="8dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/status"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:text="Endereco (hex): " />
-
-            <EditText
-                android:id="@+id/addr"
-                android:layout_width="80dp"
-                android:layout_height="wrap_content"
-                android:inputType="textCapCharacters"
-                android:maxLength="2"
-                android:text="00" />
+                android:textColor="#9AA4B2"
+                android:textSize="12sp"
+                android:text="TV HQ" />
 
             <Button
-                android:id="@+id/btnSave"
+                android:id="@+id/btnConfig"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Salvar" />
+                android:layout_height="40dp"
+                android:background="@drawable/key_pill"
+                android:textColor="#C9D3E0"
+                android:textSize="11sp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="AJUSTES" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/speedLabel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="6dp"
-            android:textSize="13sp"
-            android:text="Intervalo da varredura" />
-
-        <SeekBar
-            android:id="@+id/speedBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <Button
-            android:id="@+id/btnScan"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="1. VARRER ENDERECOS" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingTop="10dp"
-            android:textSize="13sp"
-            android:text="Botao a configurar:" />
-
-        <Spinner
-            android:id="@+id/fnSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <Button
-            android:id="@+id/btnScanCmd"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="2. DESCOBRIR COMANDO DO BOTAO" />
-
+        <!-- ============ CORPO DO CONTROLE ============ -->
         <LinearLayout
-            android:id="@+id/reviewPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/remote_body"
+            android:padding="20dp">
+
+            <!-- linha 1: liga / fonte / mudo -->
+            <LinearLayout style="@style/RemoteRow">
+                <Button android:id="@+id/btnPower"  style="@style/KeyCircle"
+                        android:background="@drawable/key_power" android:text="&#9211;" android:textSize="22sp" />
+                <Button android:id="@+id/btnSource" style="@style/KeyCircle" android:text="FONTE" />
+                <Button android:id="@+id/btnMute"   style="@style/KeyCircle" android:text="&#128263;" android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- bloco central: rockers laterais + dpad -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:paddingTop="18dp">
+
+                <!-- rocker de volume -->
+                <LinearLayout style="@style/Rocker">
+                    <Button android:id="@+id/btnVolUp" style="@style/KeyRockerTop"   android:text="+" />
+                    <TextView style="@style/RockerLabel" android:text="VOL" />
+                    <Button android:id="@+id/btnVolDn" style="@style/KeyRockerBottom" android:text="&#8722;" />
+                </LinearLayout>
+
+                <!-- dpad -->
+                <LinearLayout
+                    android:layout_width="192dp"
+                    android:layout_height="192dp"
+                    android:orientation="vertical"
+                    android:background="@drawable/dpad_ring"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp">
+
+                    <Button android:id="@+id/btnUp" style="@style/KeyPad" android:text="&#9650;" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:orientation="horizontal">
+                        <Button android:id="@+id/btnLeft" style="@style/KeyPadH" android:text="&#9664;" />
+                        <Button android:id="@+id/btnOk"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:layout_margin="6dp"
+                                android:background="@drawable/key_ok"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp"
+                                android:text="OK" />
+                        <Button android:id="@+id/btnRight" style="@style/KeyPadH" android:text="&#9654;" />
+                    </LinearLayout>
+
+                    <Button android:id="@+id/btnDown" style="@style/KeyPad" android:text="&#9660;" />
+                </LinearLayout>
+
+                <!-- rocker de canal -->
+                <LinearLayout style="@style/Rocker">
+                    <Button android:id="@+id/btnChUp" style="@style/KeyRockerTop"   android:text="&#9650;" android:textSize="13sp" />
+                    <TextView style="@style/RockerLabel" android:text="CH" />
+                    <Button android:id="@+id/btnChDn" style="@style/KeyRockerBottom" android:text="&#9660;" android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- linha final: voltar / home / menu -->
+            <LinearLayout style="@style/RemoteRow" android:paddingTop="18dp">
+                <Button android:id="@+id/btnBack" style="@style/KeyCircle" android:text="&#8630;" android:textSize="20sp" />
+                <Button android:id="@+id/btnHome" style="@style/KeyCircle" android:text="&#8962;" android:textSize="20sp" />
+                <Button android:id="@+id/btnMenu" style="@style/KeyCircle" android:text="&#9776;" android:textSize="18sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+        <!-- ============ FIM DO CORPO ============ -->
+
+        <!-- ============ PAINEL DE AJUSTES (oculto) ============ -->
+        <LinearLayout
+            android:id="@+id/configPanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone"
-            android:background="#22000000"
-            android:padding="10dp"
-            android:layout_marginTop="10dp">
+            android:paddingTop="16dp">
 
-            <TextView
-                android:id="@+id/reviewLabel"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:textSize="15sp"
-                android:paddingBottom="6dp"
-                android:text="Endereco em teste" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/reviewHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:paddingBottom="8dp"
-                android:text="Volte um por vez e toque em TESTAR." />
+                <TextView style="@style/Cfg" android:text="Endereco (hex): " />
 
-            <LinearLayout style="@style/Row">
-                <Button android:id="@+id/btnPrev" style="@style/Key" android:text="&#9664; ANTERIOR" />
-                <Button android:id="@+id/btnTest" style="@style/Key" android:text="TESTAR" />
-                <Button android:id="@+id/btnNext" style="@style/Key" android:text="SEGUINTE &#9654;" />
+                <EditText
+                    android:id="@+id/addr"
+                    android:layout_width="78dp"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapCharacters"
+                    android:maxLength="2"
+                    android:textColor="#FFFFFF"
+                    android:text="40" />
+
+                <Button android:id="@+id/btnSave" style="@style/CfgBtn" android:text="SALVAR" />
             </LinearLayout>
 
-            <Button
-                android:id="@+id/btnKeep"
+            <TextView android:id="@+id/speedLabel" style="@style/Cfg" android:paddingTop="10dp"
+                      android:text="Intervalo da varredura" />
+
+            <SeekBar android:id="@+id/speedBar"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content" />
+
+            <Button android:id="@+id/btnScan" style="@style/CfgBtnWide" android:text="1. VARRER ENDERECOS" />
+
+            <TextView style="@style/Cfg" android:paddingTop="12dp" android:text="Botao a configurar:" />
+
+            <Spinner android:id="@+id/fnSpinner"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+                     android:popupBackground="#23272E" />
+
+            <Button android:id="@+id/btnScanCmd" style="@style/CfgBtnWide" android:text="2. DESCOBRIR COMANDO DO BOTAO" />
+
+            <LinearLayout
+                android:id="@+id/reviewPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="USAR ESTE ENDERECO" />
-        </LinearLayout>
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:background="#1C2026"
+                android:padding="12dp"
+                android:layout_marginTop="12dp">
 
-        <LinearLayout style="@style/Row">
-            <Button android:id="@+id/btnPower"  style="@style/Key" android:text="LIGA" />
-            <Button android:id="@+id/btnMute"   style="@style/Key" android:text="MUDO" />
-            <Button android:id="@+id/btnSource" style="@style/Key" android:text="FONTE" />
-        </LinearLayout>
+                <TextView android:id="@+id/reviewLabel" style="@style/Cfg"
+                          android:textStyle="bold" android:textSize="15sp" android:paddingBottom="4dp"
+                          android:text="Em teste" />
 
-        <LinearLayout style="@style/Row">
-            <Button android:id="@+id/btnVolUp" style="@style/Key" android:text="VOL +" />
-            <Button android:id="@+id/btnUp"    style="@style/Key" android:text="CIMA" />
-            <Button android:id="@+id/btnChUp"  style="@style/Key" android:text="CH +" />
-        </LinearLayout>
+                <TextView android:id="@+id/reviewHint" style="@style/Cfg"
+                          android:textSize="12sp" android:paddingBottom="10dp"
+                          android:text="Volte um por vez e toque em TESTAR." />
 
-        <LinearLayout style="@style/Row">
-            <Button android:id="@+id/btnLeft"  style="@style/Key" android:text="ESQ" />
-            <Button android:id="@+id/btnOk"    style="@style/Key" android:text="OK" />
-            <Button android:id="@+id/btnRight" style="@style/Key" android:text="DIR" />
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <Button android:id="@+id/btnPrev" style="@style/CfgBtnThird" android:text="&#9664; ANT" />
+                    <Button android:id="@+id/btnTest" style="@style/CfgBtnThird" android:text="TESTAR" />
+                    <Button android:id="@+id/btnNext" style="@style/CfgBtnThird" android:text="SEG &#9654;" />
+                </LinearLayout>
 
-        <LinearLayout style="@style/Row">
-            <Button android:id="@+id/btnVolDn" style="@style/Key" android:text="VOL -" />
-            <Button android:id="@+id/btnDown"  style="@style/Key" android:text="BAIXO" />
-            <Button android:id="@+id/btnChDn"  style="@style/Key" android:text="CH -" />
-        </LinearLayout>
+                <Button android:id="@+id/btnKeep" style="@style/CfgBtnWide" android:text="USAR ESTE" />
+            </LinearLayout>
 
-        <LinearLayout style="@style/Row">
-            <Button android:id="@+id/btnBack" style="@style/Key" android:text="VOLTAR" />
-            <Button android:id="@+id/btnHome" style="@style/Key" android:text="HOME" />
-            <Button android:id="@+id/btnMenu" style="@style/Key" android:text="MENU" />
+            <TextView android:id="@+id/codesLabel" style="@style/Cfg"
+                      android:paddingTop="14dp" android:textSize="11sp"
+                      android:text="codigos" />
         </LinearLayout>
 
     </LinearLayout>

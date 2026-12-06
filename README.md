@@ -10,7 +10,21 @@ Testado para rodar em celular com emissor IR — Poco X8 Pro.
 Baixe o `controle-tv-hq.apk` na aba **Releases** e instale no celular
 (precisa permitir "instalar apps de fontes desconhecidas").
 
-## Primeiro uso — descobrir o endereço da TV
+## Códigos desta TV (já vêm como padrão)
+
+Descobertos na TV HQ do autor — endereço NEC `0x40`:
+
+| Função | Cmd | Função | Cmd | Função | Cmd |
+|---|---|---|---|---|---|
+| Liga/Desliga | `0B` | Mudo | `17` | Fonte | `01` |
+| Volume + | `13` | Volume − | `12` | Canal + | `1A` |
+| Canal − | `1E` | Cima | `2B` | Baixo | `2C` |
+| Esquerda | `2D` | Direita | `2E` | OK | `2F` |
+| Voltar | `30` | Home | `0A` | Menu | `16` |
+
+Em outra TV, use as varreduras descritas abaixo (botão **AJUSTES**).
+
+## Outra TV — descobrir o endereço
 
 O protocolo NEC identifica cada aparelho por um **endereço** de 1 byte.
 O da sua TV é desconhecido, então o app descobre sozinho:

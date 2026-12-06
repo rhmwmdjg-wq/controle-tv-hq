@@ -27,20 +27,20 @@ public class MainActivity extends Activity {
     }
 
     private final Fn[] FNS = new Fn[] {
-        new Fn(R.id.btnPower,  "power",  "LIGA/DESLIGA", 0x12),
-        new Fn(R.id.btnMute,   "mute",   "MUDO",         0x0D),
+        new Fn(R.id.btnPower,  "power",  "LIGA/DESLIGA", 0x0B),
+        new Fn(R.id.btnMute,   "mute",   "MUDO",         0x17),
         new Fn(R.id.btnSource, "source", "FONTE",        0x01),
-        new Fn(R.id.btnVolUp,  "volup",  "VOLUME +",     0x10),
-        new Fn(R.id.btnVolDn,  "voldn",  "VOLUME -",     0x11),
+        new Fn(R.id.btnVolUp,  "volup",  "VOLUME +",     0x13),
+        new Fn(R.id.btnVolDn,  "voldn",  "VOLUME -",     0x12),
         new Fn(R.id.btnChUp,   "chup",   "CANAL +",      0x1A),
         new Fn(R.id.btnChDn,   "chdn",   "CANAL -",      0x1E),
-        new Fn(R.id.btnUp,     "up",     "CIMA",         0x40),
-        new Fn(R.id.btnDown,   "down",   "BAIXO",        0x41),
-        new Fn(R.id.btnLeft,   "left",   "ESQUERDA",     0x07),
-        new Fn(R.id.btnRight,  "right",  "DIREITA",      0x06),
-        new Fn(R.id.btnOk,     "ok",     "OK",           0x44),
-        new Fn(R.id.btnBack,   "back",   "VOLTAR",       0x1C),
-        new Fn(R.id.btnHome,   "home",   "HOME",         0x79),
+        new Fn(R.id.btnUp,     "up",     "CIMA",         0x2B),
+        new Fn(R.id.btnDown,   "down",   "BAIXO",        0x2C),
+        new Fn(R.id.btnLeft,   "left",   "ESQUERDA",     0x2D),
+        new Fn(R.id.btnRight,  "right",  "DIREITA",      0x2E),
+        new Fn(R.id.btnOk,     "ok",     "OK",           0x2F),
+        new Fn(R.id.btnBack,   "back",   "VOLTAR",       0x30),
+        new Fn(R.id.btnHome,   "home",   "HOME",         0x0A),
         new Fn(R.id.btnMenu,   "menu",   "MENU",         0x16),
     };
 
@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
 
     private ConsumerIrManager ir;
     private SharedPreferences prefs;
-    private TextView status, reviewLabel, speedLabel, reviewHint;
+    private TextView status, reviewLabel, speedLabel, reviewHint, codesLabel;
+    private View configPanel;
     private EditText addrField;
     private View reviewPanel;
     private Button btnScan, btnScanCmd;
@@ -82,6 +83,14 @@ public class MainActivity extends Activity {
         btnScanCmd  = findViewById(R.id.btnScanCmd);
         speedBar    = findViewById(R.id.speedBar);
         fnSpinner   = findViewById(R.id.fnSpinner);
+        codesLabel  = findViewById(R.id.codesLabel);
+        configPanel = findViewById(R.id.configPanel);
+
+        findViewById(R.id.btnConfig).setOnClickListener(v -> {
+            boolean open = configPanel.getVisibility() == View.VISIBLE;
+            configPanel.setVisibility(open ? View.GONE : View.VISIBLE);
+            if (!open) refreshButtonLabels();
+        });
 
         String[] labels = new String[FNS.length];
         for (int i = 0; i < FNS.length; i++) labels[i] = FNS[i].label;
@@ -109,7 +118,7 @@ public class MainActivity extends Activity {
             status.setText("Este aparelho nao tem emissor infravermelho.");
             return;
         }
-        status.setText("Emissor IR pronto. Aponte o topo do celular para a TV.");
+        status.setText("Aponte o topo do celular para a TV");
 
         for (Fn f : FNS) {
             Button btn = findViewById(f.viewId);
@@ -142,7 +151,7 @@ public class MainActivity extends Activity {
 
     // ---------------- envio ----------------
 
-    private int address() { return prefs.getInt("addr", 0x00); }
+    private int address() { return prefs.getInt("addr", 0x40); }
 
     private int cmdOf(Fn f) { return prefs.getInt("cmd_" + f.key, f.fallback); }
 
@@ -150,7 +159,7 @@ public class MainActivity extends Activity {
 
     private void send(Fn f) {
         transmit(address(), cmdOf(f));
-        status.setText(f.label + "  ->  addr=" + hex(address()) + "  cmd=" + hex(cmdOf(f)));
+        status.setText(f.label + "   " + hex(address()) + ":" + hex(cmdOf(f)));
     }
 
     private void transmit(int addr, int cmd) {
@@ -162,11 +171,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Lista os codigos atuais dentro do painel de ajustes. */
     private void refreshButtonLabels() {
-        for (Fn f : FNS) {
-            Button btn = findViewById(f.viewId);
-            if (btn != null) btn.setText(f.label + "\n" + hex(cmdOf(f)));
+        StringBuilder sb = new StringBuilder("Endereco " + hex(address()) + "   |   ");
+        for (int i = 0; i < FNS.length; i++) {
+            sb.append(FNS[i].label).append(' ').append(hex(cmdOf(FNS[i])));
+            if (i < FNS.length - 1) sb.append("  ·  ");
         }
+        if (codesLabel != null) codesLabel.setText(sb.toString());
     }
 
     private Fn selectedFn() {
@@ -227,7 +239,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if (mode == MODE_ADDR) {
-                transmit(cursor, 0x12);
+                transmit(cursor, FNS[0].fallback);
                 status.setText("Testando endereco " + hex(cursor) + " ...");
             } else {
                 transmit(address(), cursor);
@@ -246,7 +258,7 @@ public class MainActivity extends Activity {
     }
 
     private void testCurrent() {
-        if (mode == MODE_ADDR) transmit(reviewVal, 0x12);
+        if (mode == MODE_ADDR) transmit(reviewVal, FNS[0].fallback);
         else                   transmit(address(), reviewVal);
         status.setText("Testado " + hex(reviewVal) + ". A TV reagiu? Toque em USAR ESTE.");
     }
@@ -255,7 +267,8 @@ public class MainActivity extends Activity {
         if (mode == MODE_ADDR) {
             prefs.edit().putInt("addr", reviewVal).apply();
             addrField.setText(hex(reviewVal));
-            status.setText("Endereco " + hex(reviewVal) + " salvo. Agora descubra os comandos dos botoes.");
+            refreshButtonLabels();
+            status.setText("Endereco " + hex(reviewVal) + " salvo");
             toast("Endereco " + hex(reviewVal) + " salvo");
         } else {
             Fn f = selectedFn();

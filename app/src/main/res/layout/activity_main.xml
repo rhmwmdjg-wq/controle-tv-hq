@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="12dp"
+            android:textSize="14sp"
+            android:text="Iniciando..." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Endereco (hex): " />
+
+            <EditText
+                android:id="@+id/addr"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters"
+                android:maxLength="2"
+                android:text="00" />
+
+            <Button
+                android:id="@+id/btnSave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Salvar" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnScan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="VARRER ENDERECOS" />
+
+        <LinearLayout style="@style/Row">
+            <Button android:id="@+id/btnPower"  style="@style/Key" android:text="LIGA" />
+            <Button android:id="@+id/btnMute"   style="@style/Key" android:text="MUDO" />
+            <Button android:id="@+id/btnSource" style="@style/Key" android:text="FONTE" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button android:id="@+id/btnVolUp" style="@style/Key" android:text="VOL +" />
+            <Button android:id="@+id/btnUp"    style="@style/Key" android:text="CIMA" />
+            <Button android:id="@+id/btnChUp"  style="@style/Key" android:text="CH +" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button android:id="@+id/btnLeft"  style="@style/Key" android:text="ESQ" />
+            <Button android:id="@+id/btnOk"    style="@style/Key" android:text="OK" />
+            <Button android:id="@+id/btnRight" style="@style/Key" android:text="DIR" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button android:id="@+id/btnVolDn" style="@style/Key" android:text="VOL -" />
+            <Button android:id="@+id/btnDown"  style="@style/Key" android:text="BAIXO" />
+            <Button android:id="@+id/btnChDn"  style="@style/Key" android:text="CH -" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row">
+            <Button android:id="@+id/btnBack" style="@style/Key" android:text="VOLTAR" />
+            <Button android:id="@+id/btnHome" style="@style/Key" android:text="HOME" />
+            <Button android:id="@+id/btnMenu" style="@style/Key" android:text="MENU" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

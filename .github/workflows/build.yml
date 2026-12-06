@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -20,16 +23,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Conferir SDK do runner
+        run: |
+          echo "SDK em: $ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Compilar APK de debug
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: Renomear APK
+      - name: Preparar APK
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/controle-tv-hq.apk
@@ -46,7 +53,6 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Controle TV HQ v1.0.${{ github.run_number }}
           files: dist/controle-tv-hq.apk
-          generate_release_notes: false
           body: |
             APK do controle remoto infravermelho para a TV HQ.
             Baixe `controle-tv-hq.apk` e instale no Poco X8 Pro.

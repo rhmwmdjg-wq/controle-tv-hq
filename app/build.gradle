@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.ruanp.scanner'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "br.ruanp.scanner"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        fixa {
+            // chave fixa: as proximas versoes instalam por cima, sem desinstalar
+            storeFile file('scanner.jks')
+            storePassword 'scanner123'
+            keyAlias 'scanner'
+            keyPassword 'scanner123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixa
+        }
+        debug { signingConfig signingConfigs.fixa }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    // scanner de documentos do Google: bordas automaticas, recorte, filtros, limpeza
+    implementation 'com.google.android.gms:play-services-mlkit-document-scanner:16.0.0-beta1'
+    // OCR offline (texto latino, inclui portugues)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'androidx.core:core:1.13.1'
+}
